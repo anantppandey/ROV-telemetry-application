@@ -133,7 +133,7 @@ class Controller(QObject):
         self.target_heading = heading % 360
         self.targetsChanged.emit(self.target_depth, self.target_heading)
 
-    # Change orientation (yaw can also be turned continuously with Q / E)
+    # Change roll / pitch by a step in degrees (yaw is turned with the J / L keys)
     @Slot(str, int)
     def changeAngle(self, axis, step):
 
@@ -145,13 +145,6 @@ class Controller(QObject):
 
         elif axis == "pitch":
             self.pitch = (self.pitch + step) % 360
-
-        elif axis == "yaw":
-            # In Heading Hold the yaw is controlled automatically
-            if self.mode == "heading_hold":
-                return
-            self.yaw_exact = (self.yaw_exact + step) % 360
-            self.yaw = int(round(self.yaw_exact)) % 360
 
         else:
             return
@@ -193,7 +186,7 @@ class Controller(QObject):
         forward = int("w" in self.keys_down) - int("s" in self.keys_down)
         sideways = int("d" in self.keys_down) - int("a" in self.keys_down)
         down = int("f" in self.keys_down) - int("r" in self.keys_down)  # R = rise
-        turn = int("e" in self.keys_down) - int("q" in self.keys_down)
+        turn = int("l" in self.keys_down) - int("j" in self.keys_down)
 
         # Depth Hold: PD control replaces the up/down keys
         if self.mode == "depth_hold":

@@ -125,6 +125,13 @@ Window {
                     controller.releaseAllKeys()
                 }
             }
+            // If a target field was focused and then got disabled (mode change),
+            // Qt leaves no key target. Give the keyboard back to the main item.
+            function onActiveFocusItemChanged() {
+                if (window.activeFocusItem !== depthField
+                        && window.activeFocusItem !== headingField)
+                    inputArea.forceActiveFocus()
+            }
         }
         Row {
             anchors.fill: parent
@@ -303,7 +310,10 @@ Window {
                                     height: 34
                                     text: modelData.label
                                     focusPolicy: Qt.NoFocus
-                                    onClicked: controller.setMode(modelData.value)
+                                    onClicked: {
+                                        controller.setMode(modelData.value)
+                                        inputArea.forceActiveFocus()
+                                    }
                                     background: Rectangle {
                                         radius: 4
                                         color: inputArea.mode === modelData.value
